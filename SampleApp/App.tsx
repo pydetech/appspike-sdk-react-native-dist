@@ -44,6 +44,8 @@ interface DisplayedValue {
 
 export default function App() {
   const [status, setStatus] = useState('Not initialized');
+  // Read from the SDK, so the line is right even when the session existed before this render.
+  const [sessionReady, setSessionReady] = useState(AppSpike.isSessionReady);
   const [values, setValues] = useState<DisplayedValue[]>([]);
   const [signalKey, setSignalKey] = useState('');
   const [signalValue, setSignalValue] = useState('');
@@ -69,20 +71,40 @@ export default function App() {
       setStatus('Set your API key in apiKey.ts (the API_KEY constant) before running.');
       return;
     }
+    // Registered before initialize, so it never misses the session. It runs once, when the
+    // first attempt gets a session: at launch when online, or when a later retry succeeds
+    // after an offline start. That is when a fetch can reach the server, so it fetches here.
+    const registration = AppSpike.addOnSessionReadyListener(() => {
+      setSessionReady(true);
+      (async () => {
+        try {
+          const changed = await remoteConfig().fetchAndActivate();
+          setStatus(changed ? 'Fetched — config changed' : 'Fetched — no change');
+        } catch (error) {
+          setStatus(`Fetch failed: ${String(error)}`);
+        }
+        refreshValues();
+      })();
+    });
     (async () => {
       await remoteConfig().setDefaults(sampleDefaults);
-      const result = await AppSpike.initialize({
+      // Not awaited for the values: offline, the first attempt can take up to 30 s to fail,
+      // and the SDK keeps retrying on its own after that.
+      AppSpike.initialize({
         apiKey: API_KEY,
         appVersion: '0.1.0', // matched by app_version conditions
         appBuild: '1', //       matched by app_build conditions
         modules: [appSpikeRemoteConfig],
+      }).then((result) => {
+        setStatus(result.success ? 'Initialized' : `Init failed: ${result.message}`);
       });
-      setStatus(result.success ? 'Initialized' : `Init failed: ${result.message}`);
-      // Wait for persisted state to load, then show the defaults (source=default).
+      // Show the values as soon as the stored config has loaded: the last activated config
+      // from an earlier launch, or the defaults (source=default), with or without a session.
       await remoteConfig().ensureInitialized();
       refreshValues();
       setSettingsRevision((revision) => revision + 1);
     })();
+    return () => registration.remove();
   }, [refreshValues]);
 
   const fetchAndActivate = useCallback(async () => {
@@ -293,6 +315,7 @@ export default function App() {
           <Text style={styles.title}>AppSpike Remote Config</Text>
           <Text style={styles.meta}>SDK {SDK_VERSION}</Text>
           <Text style={styles.status}>{status}</Text>
+          <Text style={styles.status}>{sessionReady ? 'Session ready' : 'No session yet'}</Text>
           <View style={styles.row}>
             <Button title="Fetch & Activate" onPress={fetchAndActivate} />
           </View>
