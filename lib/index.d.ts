@@ -20,14 +20,18 @@ declare class SettingsStore {
 	private readonly entries;
 	private readonly keyPrefix;
 	private persistQueue;
+	private readonly refusedKeys;
+	private readonly heldBack;
 	private constructor();
 	static load(backend: KeyValueStorage, namespace: string): Promise<SettingsStore>;
 	getString(key: string): string | null;
-	putString(key: string, value: string): void;
+	putString(key: string, value: string, basedOnKey?: string): void;
 	getNumber(key: string): number | null;
-	putNumber(key: string, value: number): void;
+	getNumberOrInfinity(key: string): number | null;
+	putNumber(key: string, value: number, basedOnKey?: string): void;
 	remove(key: string): void;
 	flush(): Promise<void>;
+	private write;
 	private enqueue;
 }
 export interface SessionDeviceContext {
@@ -53,7 +57,11 @@ export interface AppSpikeSession {
 	resolveRemoteConfigUrl(): Promise<RemoteConfigUrlResolution>;
 	deviceContext(): SessionDeviceContext;
 }
+export interface AppSpikeModuleEnvironment {
+	createSettings(name: string): Promise<SettingsStore>;
+}
 export interface AppSpikeModule {
+	onRegistered?(environment: AppSpikeModuleEnvironment): void;
 	onSessionReady(session: AppSpikeSession): void;
 }
 export type InitResult = {
@@ -62,7 +70,7 @@ export type InitResult = {
 	success: false;
 	message: string;
 };
-export declare const SDK_VERSION = "1.4.5";
+export declare const SDK_VERSION = "1.5.0";
 export interface AppSpikeInitializeOptions {
 	apiKey: string;
 	modules?: AppSpikeModule[];
@@ -71,14 +79,25 @@ export interface AppSpikeInitializeOptions {
 	storage?: KeyValueStorage;
 }
 declare class AppSpikeClient {
-	private initializePromise;
+	private coordinator;
 	private state;
+	private storage;
+	private coreServicesPromise;
+	private readonly modules;
+	private latestApiKey;
 	private appVersion;
 	private appBuild;
 	initialize(options: AppSpikeInitializeOptions): Promise<InitResult>;
+	get isSessionReady(): boolean;
+	addOnSessionReadyListener(listener: () => void): {
+		remove(): void;
+	};
 	deviceContext(): SessionDeviceContext;
-	resetForTesting(): void;
-	private performInitialize;
+	private newCoordinator;
+	private resolveStorage;
+	private loadCoreServices;
+	private runAttempt;
+	private deliverSession;
 	private buildDeviceContext;
 }
 export declare const AppSpike: AppSpikeClient;
@@ -137,12 +156,18 @@ export type LogLevel = "debug" | "error" | "silent";
 export declare class AppSpikeRemoteConfig implements AppSpikeModule {
 	private core;
 	private corePromise;
+	private session;
+	private environment;
+	private coreLoaded;
 	private defaults;
 	private defaultsSetThisSession;
 	private pendingSettings;
 	private pendingSignals;
+	private pendingReset;
 	private readonly updateListeners;
+	onRegistered(environment: AppSpikeModuleEnvironment): void;
 	onSessionReady(session: AppSpikeSession): void;
+	private loadCore;
 	get lastFetchTime(): number;
 	get lastFetchStatus(): LastFetchStatus;
 	get settings(): Required<ConfigSettings>;
@@ -168,9 +193,10 @@ export declare class AppSpikeRemoteConfig implements AppSpikeModule {
 	addOnConfigUpdateListener(listenerOrObserver: CallbackOrObserver<ConfigUpdateListener>): {
 		remove(): void;
 	};
-	resetForTesting(): void;
 	private registerUpdateDelivery;
-	private requireCore;
+	private isAnsweredBeforeASession;
+	private requireSessionCore;
+	private requireSession;
 	private effectiveSettingsSeconds;
 	private stagePendingSettings;
 	private flushPendingSettings;
