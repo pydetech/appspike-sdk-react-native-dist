@@ -18,7 +18,7 @@ React Native SDK for [AppSpike Remote Config](https://appspike.dev/remote-config
 ## Installation
 
 ```sh
-npm install github:pydetech/appspike-sdk-react-native-dist#1.4.5
+npm install github:pydetech/appspike-sdk-react-native-dist#1.5.0
 npm install @react-native-async-storage/async-storage
 ```
 
@@ -27,7 +27,7 @@ or in `package.json`:
 ```json
 {
   "dependencies": {
-    "@appspike/react-native-remote-config": "github:pydetech/appspike-sdk-react-native-dist#1.4.5",
+    "@appspike/react-native-remote-config": "github:pydetech/appspike-sdk-react-native-dist#1.5.0",
     "@react-native-async-storage/async-storage": "^2.0.0"
   }
 }
@@ -181,7 +181,7 @@ is exported from the AppSpike package too (see step 3), so those call sites port
 
 ```sh
 npm uninstall @react-native-firebase/remote-config
-npm install github:pydetech/appspike-sdk-react-native-dist#1.4.5
+npm install github:pydetech/appspike-sdk-react-native-dist#1.5.0
 ```
 
 There are no pods to install and no Gradle plugin: the AppSpike package is pure TypeScript.
@@ -380,7 +380,7 @@ Migrate this React Native project from @react-native-firebase/remote-config to
 
 Rules:
 1. Replace the dependencies. Remove @react-native-firebase/remote-config. Add:
-   "@appspike/react-native-remote-config": "github:pydetech/appspike-sdk-react-native-dist#1.4.5"
+   "@appspike/react-native-remote-config": "github:pydetech/appspike-sdk-react-native-dist#1.5.0"
    Ensure @react-native-async-storage/async-storage is installed.
 
 2. Replace all imports — only the module specifier changes, the names are identical:
