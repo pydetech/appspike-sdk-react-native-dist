@@ -37,7 +37,7 @@ or in `package.json`:
 
 ## Quick Start
 
-**1. Register your app.** Create your app at [console.appspike.dev](https://console.appspike.dev) and copy its `pk_live_…` API key.
+**1. Register your app.** Create your app at [console.appspike.dev](https://console.appspike.dev) and copy its `pk_live_…` API key. A React Native for Web build uses the API key of a web app (**Add App**, then **Web**, in the same project), so its conditions and settings stay apart from the Android and iOS builds', which keep their own app's key.
 
 **2. Initialize the SDK.** Pass Remote Config in as a module.
 
