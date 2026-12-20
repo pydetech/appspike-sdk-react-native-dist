@@ -116,7 +116,7 @@ await remoteConfig().setCustomSignals({ tier: 'gold', level: 5 });
 
 **Your targeting data stays on the device.** Firebase Remote Config sends custom signals to Google's servers with every fetch and evaluates conditions there. AppSpike Remote Config downloads the template once and evaluates every condition locally. User tier, level, or any signal you set is never transmitted anywhere. If your privacy policy or DPA review has ever flagged Remote Config, this is the difference that closes the ticket.
 
-**Pure TypeScript, no native code.** No pods to install, no Gradle plugin. Works with any React Native version, Expo (including Expo Go), and Hermes out of the box.
+**Pure TypeScript, no native code.** No native module and no Gradle plugin: the package's only pod holds its Apple privacy manifest, and autolinking adds it. Works with any React Native version, Expo (including Expo Go), and Hermes out of the box.
 
 **Works offline.** The last activated config keeps serving with no network, and changed signals or crossed time boundaries take effect on the next fetch cycle even offline.
 
@@ -184,7 +184,7 @@ npm uninstall @react-native-firebase/remote-config
 npm install github:pydetech/appspike-sdk-react-native-dist#1.5.0
 ```
 
-There are no pods to install and no Gradle plugin: the AppSpike package is pure TypeScript.
+The AppSpike package is pure TypeScript, with no native module and no Gradle plugin. Its only pod holds its privacy manifest and has no code; autolinking adds it when you run `pod install`.
 
 **3. Update imports.** The function names are identical, so only the module specifier changes.
 
@@ -440,11 +440,11 @@ The SDK sends AppSpike only what it needs to deliver your config:
 - a device ID that AppSpike generates for this install of your app, and the install's sign-in;
 - at initialize, your app, its version, the OS version, the device model, the locale and the SDK version.
 
-It reads no advertising ID, vendor ID or hardware ID. Custom signals stay on the device, and the country that country conditions use is worked out from the request's IP address for one answer and never stored.
+It reads no advertising ID, vendor ID or hardware ID. Custom signals stay on the device, and the country that country conditions use is worked out from the request's IP address for one answer and never stored by AppSpike.
 
 The SDK needs no consent from your app's users and does not track them: the device ID is used only to deliver your config, is never linked across apps or organizations and is never shared. If your app runs its own consent flow, keep it; the SDK adds none.
 
-Its iOS part, a pod that React Native's autolinking adds to your app, carries an Apple privacy manifest (`PrivacyInfo.xcprivacy`) that declares this, and Xcode adds it to your app's privacy report.
+Its iOS pod, which has no code and which React Native's autolinking adds when you run `pod install`, carries an Apple privacy manifest (`PrivacyInfo.xcprivacy`) that declares this, and Xcode adds it to your app's privacy report.
 
 For what to answer in the App Store's App Privacy details and Google Play's Data safety form, see [Privacy: what to declare](https://appspike.dev/docs/privacy).
 
