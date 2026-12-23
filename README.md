@@ -357,7 +357,7 @@ since AppSpike exports both surfaces under Firebase's own names.
 | `remoteConfig().activate()` | Same | Import only |
 | `remoteConfig().fetchAndActivate()` | Same | Import only |
 | `remoteConfig().ensureInitialized()` | Same | Import only |
-| `remoteConfig().onConfigUpdated(cb)` | Same | Same `(event?, error?)` shape, and only the event half fires |
+| `remoteConfig().onConfigUpdated(cb)` | Same | Same `(event?, error?)` shape, and only the event half fires. It runs when your app activates new values, which arrive at the next fetch |
 | `remoteConfig().reset()` | Same | Import only |
 | `remoteConfig().lastFetchTime` | Same | `-1` when never fetched |
 | `remoteConfig().lastFetchStatus` | Same | Same values |
