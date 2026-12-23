@@ -124,7 +124,7 @@ await remoteConfig().setCustomSignals({ tier: 'gold', level: 5 });
 
 **Battle tested.** It already serves millions of users in PokeRaid and PokeTrade.
 
-Two things Firebase Remote Config still does that we don't: Google Analytics audience targeting (use custom signals instead) and managed A/B experiment dashboards (run A/B tests with percentage conditions). If Analytics audiences are load-bearing for you today, the two SDKs coexist in one app, so you can migrate everything else first. Everything else is covered:
+Three things Firebase Remote Config still does that we don't: Google Analytics audience targeting (use custom signals instead), real-time config updates (new values arrive at your app's next fetch), and managed A/B experiment dashboards (run A/B tests with percentage conditions). If Analytics audiences are load-bearing for you today, the two SDKs coexist in one app, so you can migrate everything else first. Everything else is covered:
 
 ## Migrating from Firebase Remote Config
 
