@@ -184,7 +184,7 @@ npm uninstall @react-native-firebase/remote-config
 npm install github:pydetech/appspike-sdk-react-native-dist#1.5.0
 ```
 
-The AppSpike package is pure TypeScript, with no native module and no Gradle plugin. Its only pod holds its privacy manifest and has no code; autolinking adds it when you run `pod install`.
+The AppSpike package is pure TypeScript, with no native module and no Gradle plugin. Its only pod holds its privacy manifest and has no code. Autolinking adds it when you run `pod install`.
 
 **3. Update imports.** The function names are identical, so only the module specifier changes.
 
@@ -405,8 +405,8 @@ Rules:
 4. The following APIs are IDENTICAL and need only the import change:
    - Modular: getRemoteConfig, getString, getBoolean, getNumber, getValue, getAll,
      fetchConfig, fetch, activate, fetchAndActivate, ensureInitialized, reset,
-     setCustomSignals, setLogLevel, isSupported, onConfigUpdate, settings,
-     lastFetchStatus, fetchTimeMillis — plus setDefaults and setConfigSettings, which
+     setCustomSignals, setLogLevel, isSupported, settings, lastFetchStatus,
+     fetchTimeMillis — plus setDefaults and setConfigSettings, which
      RNFB dropped from its modular surface but AppSpike still exports.
    - Instance properties: remoteConfig.defaultConfig = {...}, remoteConfig.settings = {...}
    - Namespaced: remoteConfig().getString / getBoolean / getNumber / getValue / getAll /
@@ -418,15 +418,21 @@ Rules:
 5. remoteConfig().setDefaultsFromResource(name) is not supported — inline the resource's
    values into a setDefaults({...}) call.
 
-6. Update listeners port unchanged, in both spellings: onConfigUpdate(rc, { next }) with
+6. Update listeners keep their shape, in both spellings: onConfigUpdate(rc, { next }) with
    Firebase JS's ConfigUpdate (getUpdatedKeys()), and the deprecated onConfigUpdated with
    Firebase's (event?, error?) callback shape. Only the event half is ever delivered, so
-   guard it before reading updatedKeys.
+   guard it before reading updatedKeys. Rule 8 says what to change in the listener.
 
 7. Error handling: a fetch inside the minimum fetch interval succeeds from cache, as on
    Firebase. A failure rejects with RemoteConfigFetchError, or RemoteConfigThrottledError
    while the consecutive-failure backoff window is open; both are exported. Replace any
    Firebase error-code checks accordingly, and keep the try/catch around fetch calls.
+
+8. Firebase's update listener fetches new values by itself. AppSpike's does not: it runs
+   when the app activates values it has fetched. Make sure the app calls
+   fetchAndActivate(rc), or remoteConfig().fetchAndActivate() in namespaced code, when
+   it starts, and add the call where it is missing. Take activate calls out of the
+   listener and keep the rest of its code.
 
 Apply these changes to every file in the project. After migrating, verify the project builds.
 ```
