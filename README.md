@@ -320,7 +320,7 @@ await setCustomSignals(remoteConfig, { tier: 'gold', level: 5 });
 Signals are evaluated on-device and never transmitted, so they take effect at the next
 fetch + activate. `fetch(remoteConfig, 0)` bypasses the fetch interval to apply one now.
 
-**11. Update listeners (unchanged)**
+**11. Update listeners (same shape)**
 
 ```ts
 // Before and after — the same observer shape
@@ -330,8 +330,13 @@ const unsubscribe = onConfigUpdate(remoteConfig, {
 ```
 
 RNFB v21's deprecated `onConfigUpdated((event, error) => …)` callback is exported here as well,
-with the same `(event?, error?)` pair, so those listeners port as-is. Either way only the event
-half is delivered, on successful activation.
+with the same `(event?, error?)` pair, so those listeners compile as they are. Either way only the
+event half is delivered, on successful activation.
+
+Firebase's update listener fetches new values by itself. AppSpike's does not: it runs when
+your app activates values it has fetched. Make sure your app calls
+`fetchAndActivate(remoteConfig)` when it starts. Take `activate` calls out of the listener
+and keep the rest of its code.
 
 ### API mapping reference
 
