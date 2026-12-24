@@ -124,7 +124,7 @@ await remoteConfig().setCustomSignals({ tier: 'gold', level: 5 });
 
 **Battle tested.** It already serves millions of users in PokeRaid and PokeTrade.
 
-Three things Firebase Remote Config still does that we don't: Google Analytics audience targeting (use custom signals instead), real-time config updates (new values arrive at your app's next fetch), and managed A/B experiment dashboards (run A/B tests with percentage conditions). If Analytics audiences are load-bearing for you today, the two SDKs coexist in one app, so you can migrate everything else first. Everything else is covered:
+Two things Firebase Remote Config still does that we don't: Google Analytics audience targeting (use custom signals instead) and managed A/B experiment dashboards (run A/B tests with percentage conditions). If Analytics audiences are load-bearing for you today, the two SDKs coexist in one app, so you can migrate everything else first. Everything else is covered:
 
 ## Migrating from Firebase Remote Config
 
@@ -153,7 +153,7 @@ The API is designed as a drop-in replacement for `@react-native-firebase/remote-
 | Price at scale | 100K fetches/day free, then $0.06 per 10K | Free, no fetch metering |
 | Config import | ❌ No import path from other providers | ✅ Import from a Firebase file |
 | Version history & rollback | ✅ | ✅ |
-| Real-time config updates | ✅ Real-time Remote Config | New values arrive at the app's next fetch |
+| Real-time config updates | ✅ Real-time Remote Config | ✅ (push setup required) |
 | A/B testing | ✅ Firebase A/B Testing | ✅ Via percentage conditions |
 | Analytics audience targeting | ✅ Google Analytics audiences | ❌ Use custom signals instead |
 | Device targeting identity | Google Installation ID | AppSpike ID |
